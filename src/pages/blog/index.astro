@@ -11,6 +11,7 @@ import filtersTpl from '../../components/blog/filters.html?raw';
 import newsletterHtml from '../../components/blog/newsletter.html?raw';
 import tailHtml from '../../components/blog/tail.html?raw';
 import { markCurrent } from '../../lib/current';
+import { BLOG_ID, FIRM_ID, SITE } from '../../lib/seo';
 
 const posts = (await getPosts())
   .filter((p) => (p as any).order != null) // mirrors live: unlisted posts stay off the index
@@ -24,8 +25,28 @@ const [filtersBefore, filtersAfter] = markCurrent(filtersTpl, Astro.url.pathname
 ---
 
 <Base
-  title="Blog | TBW Law"
-  description="Follow the TBW blog, which has content on topics recent case results, the latest news, insights from our team, events, and more."
+  title="Blog: Case Results, News and Legal Guides | TBW Law"
+  description="The TBW Law blog: recent case results, firm news, events, and plain guides to personal injury claims in California."
+  pageType="CollectionPage"
+  breadcrumb={[['Blog', '/blog']]}
+  schema={[
+    {
+      '@type': 'Blog',
+      '@id': BLOG_ID,
+      name: 'TBW Law Blog',
+      url: `${SITE}/blog`,
+      publisher: { '@id': FIRM_ID },
+      inLanguage: 'en-US',
+      blogPost: posts.map((p) => ({
+        '@type': 'BlogPosting',
+        '@id': `${SITE}/blog/${p.slug}#article`,
+        headline: p.title.slice(0, 110),
+        url: `${SITE}/blog/${p.slug}`,
+        ...(p.date ? { datePublished: p.date } : {}),
+      })),
+    },
+  ]}
+  mainEntity={BLOG_ID}
   bodyClass="body-costom oragne"
 >
   <Nav />
@@ -66,7 +87,7 @@ const [filtersBefore, filtersAfter] = markCurrent(filtersTpl, Astro.url.pathname
                     <img
                       src={post.thumbImage}
                       loading="lazy"
-                      alt={post.thumbImageAlt}
+                      alt={post.thumbImageAlt || post.title}
                       sizes={post.thumbImageSizes ?? undefined}
                       srcset={post.thumbImageSrcset ?? undefined}
                       class="cms-image margin radius"

@@ -11,16 +11,25 @@ import testimonialsHtml from '../components/practice/testimonials.html?raw';
 import sliderHtml from '../components/practice/slider.html?raw';
 import resourcesTpl from '../components/practice/resources.html?raw';
 import tailHtml from '../components/practice/tail.html?raw';
+import { PRACTICE_AREAS, practiceTitle, serviceId, serviceNode } from '../lib/seo';
 
 export function getStaticPaths() {
   return Object.keys(data).map((slug) => ({ params: { slug } }));
 }
 
 const entry = data[Astro.params.slug];
+const area = PRACTICE_AREAS.find((p) => p.slug === entry.slug)!;
 const resourcesHtml = resourcesTpl.replace('__HEADING__', entry.resourcesHeading);
 ---
 
-<Base title={entry.title} description={entry.description} bodyClass={entry.bodyClass}>
+<Base
+  title={practiceTitle(area.name)}
+  description={entry.description}
+  bodyClass={entry.bodyClass}
+  breadcrumb={[[area.name, `/${entry.slug}`]]}
+  schema={[serviceNode(entry.slug, entry.description)]}
+  mainEntity={serviceId(entry.slug)}
+>
   <Nav />
   <Fragment set:html={entry.hero} />
   <Fragment set:html={entry.content03} />

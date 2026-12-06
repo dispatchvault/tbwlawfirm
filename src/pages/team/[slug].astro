@@ -6,17 +6,32 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import data from '../../data/team.json';
 import tailHtml from '../../components/team/tail.html?raw';
+import { ATTORNEYS, pageTitle, personId, personNode } from '../../lib/seo';
 
 export function getStaticPaths() {
   return Object.keys(data).map((slug) => ({ params: { slug } }));
 }
 
 const entry = data[Astro.params.slug];
+const attorney = ATTORNEYS.find((a) => a.slug === entry.slug)!;
+// The captured markup shows the name in two <h2>s (desktop and mobile
+// layouts). The first becomes the page's <h1>; .as-h2 keeps its look.
+const html = entry.html.replace('<h2 class="h1-heading mb-1">', '<h1 class="h1-heading mb-1 as-h2">').replace('</h2>', '</h1>');
 ---
 
-<Base title={entry.title} description={entry.description} bodyClass={entry.bodyClass}>
+<Base
+  title={pageTitle(`${attorney.name}, ${attorney.role}`)}
+  description={attorney.description}
+  bodyClass={entry.bodyClass}
+  pageType="ProfilePage"
+  ogType="profile"
+  ogImage={attorney.image}
+  breadcrumb={[['Our Attorneys', '/tbw-team'], [attorney.name, `/team/${attorney.slug}`]]}
+  schema={[personNode(attorney)]}
+  mainEntity={personId(attorney.slug)}
+>
   <Nav />
-  <Fragment set:html={entry.html} />
+  <Fragment set:html={html} />
   <Footer />
   <Fragment set:html={tailHtml} />
 </Base>
