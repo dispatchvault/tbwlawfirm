@@ -58,3 +58,45 @@ export function categorySlug(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }
+
+// Posts whose stored meta description was copied from a different post.
+const WRONG_DESCRIPTION = new Set([
+  '5-essential-steps-to-take-if-youre-injured-in-an-accident',
+  'ted-wacker-will-moderator-the-caoie-caoc-octla-palm-springs-seminar',
+]);
+
+function plain(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|\u200d/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&rsquo;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function clip(text: string, max = 158): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '')}.`;
+}
+
+/**
+ * The description a post gives search and answer engines: its stored meta
+ * description when that is usable, else the opening paragraph of the post,
+ * always short enough to show whole.
+ */
+export function postDescription(post: BlogPost): string {
+  const stored = (post.metaDescription ?? '').replace(/\s+/g, ' ').trim();
+  if (stored && !WRONG_DESCRIPTION.has(post.slug)) return clip(stored);
+  const opening = [...post.bodyHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
+    .map((m) => plain(m[1]))
+    .find((t) => t.length >= 60);
+  if (opening) return clip(opening);
+  return clip(`${post.title}. News from TBW Law, a personal injury law firm in Orange County, California.`);
+}
+
+export function postWordCount(post: BlogPost): number {
+  return plain(post.bodyHtml).split(' ').filter(Boolean).length;
+}

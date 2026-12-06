@@ -5,7 +5,8 @@
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
-import { getPosts } from '../../lib/blog';
+import { getPosts, postDescription, postWordCount } from '../../lib/blog';
+import { articleNode, pageTitle, SITE } from '../../lib/seo';
 import shareTpl from '../../components/blog/share-buttons.html?raw';
 import tailHtml from '../../components/blog/post-tail.html?raw';
 
@@ -18,11 +19,35 @@ const { post } = Astro.props;
 const posts = await getPosts();
 // live template shows the three most recent other posts
 const related = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
-const postUrl = `https://www.tbwlawfirm.com/blog/${post.slug}`;
+const postUrl = `${SITE}/blog/${post.slug}`;
+const description = postDescription(post);
+// The post title is the page's one <h1>. A few captured bodies open with
+// their own <h1>; those become <h2 class="as-h1">, which looks the same.
+const bodyHtml = post.bodyHtml.replace(/<h1(\s[^>]*)?>/g, '<h2 class="as-h1">').replace(/<\/h1>/g, '</h2>');
 const shareHtml = shareTpl.replaceAll('__POST_URL__', postUrl);
 ---
 
-<Base title={post.metaTitle} description={post.metaDescription} bodyClass={post.bodyClass}>
+<Base
+  title={pageTitle(post.title)}
+  description={description}
+  bodyClass={post.bodyClass}
+  ogType="article"
+  ogImage={post.heroImage ?? undefined}
+  published={post.date}
+  breadcrumb={[['Blog', '/blog'], [post.title, `/blog/${post.slug}`]]}
+  schema={[
+    articleNode({
+      slug: post.slug,
+      title: post.title,
+      description,
+      date: post.date,
+      image: post.heroImage,
+      categories: post.categories,
+      words: postWordCount(post),
+    }),
+  ]}
+  mainEntity={`${postUrl}#article`}
+>
   <Nav />
   <section class="section blog-article-top">
     <div class="container__blog">
@@ -50,9 +75,9 @@ const shareHtml = shareTpl.replaceAll('__POST_URL__', postUrl);
             }
           </div>
         </div>
-        <h2 class="h2-heading">{post.title}</h2>
+        <h1 class="h2-heading as-h2">{post.title}</h1>
         <div class="date-wrapper">
-          <div>{post.dateDisplay}</div>
+          <time datetime={post.date ?? undefined}>{post.dateDisplay}</time>
           <div class="div-block-3"></div>
           <div>{post.author}</div>
         </div>
@@ -66,7 +91,7 @@ const shareHtml = shareTpl.replaceAll('__POST_URL__', postUrl);
           <img
             loading="lazy"
             src={post.heroImage}
-            alt={post.heroImageAlt}
+            alt={post.heroImageAlt || post.title}
             sizes={post.heroImageSizes ?? undefined}
             srcset={post.heroImageSrcset ?? undefined}
             class="blog-main-image"
@@ -81,7 +106,7 @@ const shareHtml = shareTpl.replaceAll('__POST_URL__', postUrl);
         </div>
         <Fragment set:html={shareHtml} />
       </div>
-      <Fragment set:html={post.bodyHtml} />
+      <Fragment set:html={bodyHtml} />
     </div>
   </section>
   <section class="section resources padding-small blog-post">
@@ -95,7 +120,7 @@ const shareHtml = shareTpl.replaceAll('__POST_URL__', postUrl);
                   <img
                     src={rel.heroImage}
                     loading="lazy"
-                    alt={rel.heroImageAlt}
+                    alt={rel.heroImageAlt || rel.title}
                     sizes="(max-width: 767px) 90vw, (max-width: 991px) 80vw, 26vw"
                     srcset={rel.heroImageSrcset ?? undefined}
                     class="cms-image"

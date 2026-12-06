@@ -166,3 +166,34 @@ body.is--white .nav-fixed.nav-at-top:not(.nav-solid) .nav-links-wrapper .inline-
   height: 1px;
   overflow: hidden;
 }
+
+
+/* Heading levels changed for document structure (one <h1> per page) without
+   changing how anything looks. An element marked .as-h2 is an <h1> that keeps
+   the <h2> look, and the reverse for .as-h1. :where() keeps these as weak as
+   the plain h1/h2 rules they stand in for, so the heading classes still win. */
+h1:where(.as-h2) {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+h2:where(.as-h1) {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+/* a blog body's own opening heading, now an <h2> */
+.rich-text h2.as-h1 {
+  margin-bottom: 16px;
+  font-size: 64px;
+  line-height: 1.15;
+}
+@media screen and (max-width: 767px) {
+  .rich-text h2.as-h1 {
+    font-size: 34px;
+  }
+}
