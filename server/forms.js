@@ -22,6 +22,7 @@ const FIELD_LABELS = {
   'Last-Name': 'Last name',
   Email: 'Email',
   'email-2': 'Email',
+  Phone: 'Phone',
   'Lead-Type': 'I am a',
   'How-can-we-help-you': 'How can we help'
 };
